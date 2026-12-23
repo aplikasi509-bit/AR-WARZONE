@@ -92,9 +92,9 @@ private fun createRoot(): LinearLayout {
             showMessage("Multiplayer akan dibuat pada tahap berikutnya.")
         }
 
-        addMenu(root, "03", "TRAINING", "Practice and improve your aim") {
-            showMessage("Training mode belum diaktifkan.")
-        }
+addMenu(root, "03", "TRAINING", "Practice and improve your aim") {
+    showTraining()
+}
 
         addMenu(root, "04", "SETTINGS", "Game and control configuration") {
             showSettings()
@@ -166,32 +166,206 @@ private fun createRoot(): LinearLayout {
         createScroll(root)
     }
 
-    private fun showSettings() {
-        currentScreen = "settings"
 
-        val root = createRoot()
+private fun showTraining() {
+    currentScreen = "training"
 
-        addText(root, "AR WARZONE  //  CONFIGURATION", 10f, blue, true)
-        addSpace(root, 35)
-        addText(root, "SETTINGS", 35f, white, true)
-        addText(root, "GAME CONFIGURATION", 10f, blue)
-        addSpace(root, 30)
+    val root = createRoot()
 
-        addSection(root, "SYSTEM STATUS")
+    addText(root, "AR WARZONE  //  TRAINING FACILITY", 10f, blue, true)
+    addSpace(root, 30)
 
-        addInfo(root, "GRAPHICS", "Not configured")
-        addInfo(root, "AUDIO", "Not configured")
-        addInfo(root, "CONTROLS", "Not configured")
-        addInfo(root, "AR CAMERA", "Not configured")
+    addText(root, "TACTICAL\nTRAINING", 35f, white, true)
+    addText(root, "PREPARE FOR THE BATTLEFIELD", 10f, blue)
 
-        addSpace(root, 25)
+    addSpace(root, 25)
 
-        addBackButton(root) {
-            showHome()
+    val briefing = createPanel()
+
+    briefing.addView(
+        textView("●  TRAINING BRIEFING", 12f, blue, true)
+    )
+
+    addSpace(briefing, 12)
+
+    briefing.addView(
+        textView(
+            "Welcome, Operator.\n\n" +
+            "Complete your combat preparation " +
+            "before entering the battlefield.\n\n" +
+            "Training systems are currently " +
+            "under development.",
+            12f, white
+        )
+    )
+
+    root.addView(briefing)
+
+    addSpace(root, 25)
+    addSection(root, "TRAINING MODULES")
+
+    addInfo(root, "01  //  AIM TRAINING", "Improve your targeting accuracy")
+    addInfo(root, "02  //  TARGET PRACTICE", "Prepare for combat scenarios")
+    addInfo(root, "03  //  AR PREPARATION", "Prepare your camera environment")
+
+    addSpace(root, 20)
+
+    val start = TextView(this).apply {
+        text = "START TRAINING     ›"
+        textSize = 14f
+        gravity = Gravity.CENTER
+        setTextColor(white)
+        typeface = Typeface.DEFAULT_BOLD
+        setPadding(dp(15), dp(19), dp(15), dp(19))
+        background = rounded(
+            Color.rgb(14, 48, 69),
+            12,
+            blue
+        )
+        isClickable = true
+        isFocusable = true
+        setOnClickListener {
+            showMessage("Training simulation akan dibuat pada tahap gameplay.")
         }
-
-        createScroll(root)
     }
+
+    root.addView(
+        start,
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+    )
+
+    addSpace(root, 15)
+
+    addBackButton(root) {
+        showHome()
+    }
+
+    addSpace(root, 20)
+    addText(root, "TRAINING SYSTEM // DEVELOPMENT BUILD", 9f, muted)
+
+    createScroll(root)
+}
+
+
+
+private fun showSettings() {
+    currentScreen = "settings"
+
+    val root = createRoot()
+
+    addText(root, "AR WARZONE  //  SYSTEM CONFIGURATION", 10f, blue, true)
+    addSpace(root, 30)
+
+    addText(root, "GAME\nSETTINGS", 35f, white, true)
+    addText(root, "CONFIGURE YOUR COMBAT EXPERIENCE", 10f, blue)
+
+    addSpace(root, 25)
+    addSection(root, "DISPLAY CONFIGURATION")
+
+    addSettingCard(
+        root,
+        "01  //  GRAPHICS QUALITY",
+        "Adjust visual quality",
+        "MEDIUM"
+    )
+
+    addSettingCard(
+        root,
+        "02  //  SCREEN MODE",
+        "Display configuration",
+        "FULLSCREEN"
+    )
+
+    addSpace(root, 18)
+    addSection(root, "AUDIO CONFIGURATION")
+
+    addSettingCard(
+        root,
+        "03  //  SOUND EFFECTS",
+        "Combat and environmental audio",
+        "ON"
+    )
+
+    addSettingCard(
+        root,
+        "04  //  MUSIC",
+        "Background soundtrack",
+        "ON"
+    )
+
+    addSpace(root, 18)
+    addSection(root, "CONTROL CONFIGURATION")
+
+    addSettingCard(
+        root,
+        "05  //  CONTROL LAYOUT",
+        "Customize your controls",
+        "DEFAULT"
+    )
+
+    addSettingCard(
+        root,
+        "06  //  SENSITIVITY",
+        "Camera and aiming sensitivity",
+        "MEDIUM"
+    )
+
+    addSpace(root, 18)
+    addSection(root, "AUGMENTED REALITY")
+
+    addSettingCard(
+        root,
+        "07  //  AR CAMERA",
+        "Camera environment configuration",
+        "NOT CONFIGURED"
+    )
+
+    addSpace(root, 18)
+    addSection(root, "SYSTEM")
+
+    val reset = TextView(this).apply {
+        text = "RESET ALL SETTINGS"
+        textSize = 12f
+        gravity = Gravity.CENTER
+        setTextColor(Color.rgb(255, 100, 100))
+        typeface = Typeface.DEFAULT_BOLD
+        setPadding(dp(15), dp(17), dp(15), dp(17))
+        background = rounded(
+            Color.rgb(42, 20, 27),
+            12,
+            Color.rgb(150, 55, 65)
+        )
+        isClickable = true
+        isFocusable = true
+
+        setOnClickListener {
+            showMessage("Settings belum memiliki penyimpanan.")
+        }
+    }
+
+    root.addView(
+        reset,
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+    )
+
+    addSpace(root, 15)
+
+    addBackButton(root) {
+        showHome()
+    }
+
+    addSpace(root, 20)
+    addText(root, "SYSTEM CONFIGURATION // BUILD 01.00", 9f, muted)
+
+    createScroll(root)
+}
+
 
     private fun addMode(
         root: LinearLayout,
@@ -275,6 +449,51 @@ private fun createRoot(): LinearLayout {
         params.bottomMargin = dp(11)
         root.addView(card, params)
     }
+
+
+private fun addSettingCard(
+    root: LinearLayout,
+    title: String,
+    description: String,
+    value: String
+) {
+    val card = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(15), dp(14), dp(15), dp(14))
+        background = rounded(
+            panel,
+            12,
+            Color.rgb(38, 57, 75)
+        )
+    }
+
+    card.addView(
+        textView(title, 13f, white, true)
+    )
+
+    card.addView(
+        textView(description, 10f, muted)
+    )
+
+    val selected = TextView(this).apply {
+        text = "CURRENT VALUE: $value"
+        textSize = 10f
+        setTextColor(blue)
+        typeface = Typeface.DEFAULT_BOLD
+        setPadding(0, dp(9), 0, 0)
+    }
+
+    card.addView(selected)
+
+    val params = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
+    )
+
+    params.bottomMargin = dp(10)
+    root.addView(card, params)
+}
+
 
     private fun addInfo(
         root: LinearLayout,
