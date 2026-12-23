@@ -3,6 +3,8 @@ package com.arwarzone.game
 
 import android.app.Activity
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.graphics.Color
 import android.view.Gravity
 import android.widget.Button
@@ -15,9 +17,24 @@ class ArCoreCheckActivity : Activity() {
     private lateinit var statusText: TextView
     private lateinit var checkButton: Button
 
+    private val handler = Handler(Looper.getMainLooper())
+    private var checking = false
+
     private val bg = Color.rgb(7, 12, 20)
     private val blue = Color.rgb(0, 200, 255)
     private val white = Color.WHITE
+    private val muted = Color.rgb(139, 158, 178)
+
+    private val timeoutTask = Runnable {
+        if (checking) {
+            checking = false
+            statusText.text =
+                "TIMEOUT!\n\n" +
+                "ARCORE TIDAK MEMBERIKAN RESPONS.\n\n" +
+                "Periksa internet dan layanan Google Play untuk AR."
+            checkButton.isEnabled = true
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,11 +58,12 @@ class ArCoreCheckActivity : Activity() {
         }
 
         statusText = TextView(this).apply {
-            text = "MEMULAI PEMERIKSAAN..."
+            text = "SIAP MEMERIKSA ARCORE"
             textSize = 15f
             setTextColor(blue)
             gravity = Gravity.CENTER
             setPadding(10, 25, 10, 25)
+            minHeight = 180
         }
 
         checkButton = Button(this).apply {
@@ -55,9 +73,17 @@ class ArCoreCheckActivity : Activity() {
             }
         }
 
+        val backButton = Button(this).apply {
+            text = "BACK TO MENU"
+            setOnClickListener {
+                finish()
+            }
+        }
+
         root.addView(title)
         root.addView(statusText)
         root.addView(checkButton)
+        root.addView(backButton)
 
         setContentView(root)
 
@@ -65,52 +91,69 @@ class ArCoreCheckActivity : Activity() {
     }
 
     private fun checkArCore() {
-        statusText.text = "MENGHUBUNGI LAYANAN ARCORE..."
+        if (checking) return
+
+        checking = true
         checkButton.isEnabled = false
+
+        statusText.text =
+            "SEDANG MEMERIKSA...\n\n" +
+            "Menghubungi layanan Google ARCore."
+
+        handler.removeCallbacks(timeoutTask)
+        handler.postDelayed(timeoutTask, 15000)
 
         try {
             ArCoreApk.getInstance().checkAvailabilityAsync(this) {
                 availability ->
 
-                checkButton.isEnabled = true
+                runOnUiThread {
+                    if (isFinishing || isDestroyed || !checking) return@runOnUiThread
 
-                when (availability) {
+                    checking = false
+                    handler.removeCallbacks(timeoutTask)
+                    checkButton.isEnabled = true
 
-                    ArCoreApk.Availability.SUPPORTED_INSTALLED -> {
-                        statusText.text =
+                    statusText.text = when (availability) {
+
+                        ArCoreApk.Availability.SUPPORTED_INSTALLED ->
                             "ARCORE DIDUKUNG!\n\n" +
                             "Layanan AR tersedia dan terpasang.\n\n" +
-                            "PERANGKAT SIAP UNTUK UJI SESSION."
-                    }
+                            "SIAP UNTUK UJI SESSION."
 
-                    ArCoreApk.Availability.SUPPORTED_NOT_INSTALLED -> {
-                        statusText.text =
+                        ArCoreApk.Availability.SUPPORTED_NOT_INSTALLED ->
                             "PERANGKAT DIDUKUNG.\n\n" +
                             "ARCORE BELUM TERPASANG."
-                    }
 
-                    ArCoreApk.Availability.SUPPORTED_APK_TOO_OLD -> {
-                        statusText.text =
+                        ArCoreApk.Availability.SUPPORTED_APK_TOO_OLD ->
                             "PERANGKAT DIDUKUNG.\n\n" +
                             "ARCORE PERLU DIPERBARUI."
-                    }
 
-                    ArCoreApk.Availability.UNSUPPORTED_DEVICE_NOT_CAPABLE -> {
-                        statusText.text =
+                        ArCoreApk.Availability.UNSUPPORTED_DEVICE_NOT_CAPABLE ->
                             "PERANGKAT BELUM DIDUKUNG ARCORE."
-                    }
 
-                    else -> {
-                        statusText.text =
-                            "STATUS BELUM DAPAT DIPASTIKAN.\n\n" +
-                            "Periksa internet dan coba kembali."
+                        else ->
+                            "STATUS BELUM PASTI.\n\n" +
+                            "HASIL: $availability\n\n" +
+                            "Coba periksa kembali."
                     }
                 }
             }
         } catch (e: Exception) {
+            checking = false
+            handler.removeCallbacks(timeoutTask)
             checkButton.isEnabled = true
+
             statusText.text =
-                "PEMERIKSAAN GAGAL:\n${e.message}"
+                "PEMERIKSAAN GAGAL!\n\n" +
+                "${e.javaClass.simpleName}\n" +
+                "${e.message ?: "Tidak ada detail error"}"
         }
+    }
+
+    override fun onDestroy() {
+        checking = false
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
     }
 }
