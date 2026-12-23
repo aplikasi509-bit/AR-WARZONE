@@ -32,13 +32,23 @@ class MainActivity : Activity() {
         showHome()
     }
 
-    private fun createRoot(): LinearLayout {
-        return LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(22), dp(25), dp(22), dp(24))
-            setBackgroundColor(bg)
+private fun createRoot(): LinearLayout {
+    return LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(22), dp(25), dp(22), dp(24))
+        setBackgroundColor(bg)
+
+        setOnApplyWindowInsetsListener { view, insets ->
+            view.setPadding(
+                dp(22),
+                dp(25) + insets.systemWindowInsetTop,
+                dp(22),
+                dp(24) + insets.systemWindowInsetBottom
+            )
+            insets
         }
     }
+}
 
     private fun createScroll(root: LinearLayout) {
         val scroll = ScrollView(this).apply {
