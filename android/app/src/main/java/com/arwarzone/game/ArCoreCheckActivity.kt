@@ -5,6 +5,8 @@ import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.opengl.GLES11Ext
 import android.opengl.GLES20
 import android.opengl.GLSurfaceView
@@ -28,6 +30,7 @@ class ArCoreCheckActivity : Activity() {
     private lateinit var glView: GLSurfaceView
     private lateinit var renderer: CameraRenderer
     private lateinit var statusText: TextView
+    private lateinit var hudOverlay: FrameLayout
 
     private var arSession: Session? = null
     private var sessionStarted = false
@@ -126,8 +129,191 @@ renderer = CameraRenderer(
 
         root.addView(backButton, backParams)
 
-        setContentView(root)
+hudOverlay = FrameLayout(this).apply {
+    isClickable = false
+    visibility = View.GONE
+}
+
+root.addView(
+    hudOverlay,
+    FrameLayout.LayoutParams(
+        FrameLayout.LayoutParams.MATCH_PARENT,
+        FrameLayout.LayoutParams.MATCH_PARENT
+    )
+)
+
+setContentView(root)
+
     }
+
+private fun dp(value: Int): Int {
+    return (value * resources.displayMetrics.density).toInt()
+}
+
+private fun createHudButton(
+    label: String,
+    color: Int,
+    width: Int,
+    height: Int
+): TextView {
+
+    return TextView(this).apply {
+        text = label
+        textSize = 13f
+        setTextColor(Color.WHITE)
+        typeface = Typeface.DEFAULT_BOLD
+        gravity = Gravity.CENTER
+        isClickable = true
+        setPadding(8, 8, 8, 8)
+
+        background = GradientDrawable().apply {
+            setColor(Color.argb(190, 5, 15, 25))
+            setStroke(2, color)
+            cornerRadius = 14f
+        }
+
+        elevation = 8f
+        layoutParams = FrameLayout.LayoutParams(
+            width,
+            height
+        )
+    }
+}
+
+private fun setupHud() {
+
+    hudOverlay.removeAllViews()
+
+    // CROSSHAIR - TENGAH
+    val crosshair = TextView(this).apply {
+        text = "+"
+        textSize = 42f
+        setTextColor(Color.CYAN)
+        gravity = Gravity.CENTER
+        typeface = Typeface.DEFAULT_BOLD
+    }
+
+    hudOverlay.addView(
+        crosshair,
+        FrameLayout.LayoutParams(
+            dp(60),
+            dp(60),
+            Gravity.CENTER
+        )
+    )
+
+    // GANTI SENJATA - KIRI TENGAH
+    val switchWeapon = createHudButton(
+        "GANTI\nSENJATA",
+        Color.CYAN,
+        dp(95),
+        dp(65)
+    )
+
+    val switchParams = FrameLayout.LayoutParams(
+        dp(95),
+        dp(65),
+        Gravity.CENTER_VERTICAL or Gravity.START
+    ).apply {
+        leftMargin = dp(15)
+    }
+
+    hudOverlay.addView(switchWeapon, switchParams)
+
+    // GRANAT - KANAN TENGAH
+    val grenade = createHudButton(
+        "GRANAT",
+        Color.YELLOW,
+        dp(85),
+        dp(60)
+    )
+
+    val grenadeParams = FrameLayout.LayoutParams(
+        dp(85),
+        dp(60),
+        Gravity.CENTER_VERTICAL or Gravity.END
+    ).apply {
+        rightMargin = dp(15)
+    }
+
+    hudOverlay.addView(grenade, grenadeParams)
+
+    // TEMBAK - KANAN BAWAH
+    val fire = createHudButton(
+        "TEMBAK",
+        Color.RED,
+        dp(110),
+        dp(75)
+    )
+
+    val fireParams = FrameLayout.LayoutParams(
+        dp(110),
+        dp(75),
+        Gravity.BOTTOM or Gravity.END
+    ).apply {
+        rightMargin = dp(20)
+        bottomMargin = dp(110)
+    }
+
+    hudOverlay.addView(fire, fireParams)
+
+    // LOADOUT - BAWAH TENGAH
+    val loadout = createHudButton(
+        "LOADOUT\nSENJATA 1  |  SENJATA 2",
+        Color.GREEN,
+        dp(230),
+        dp(60)
+    )
+
+    val loadoutParams = FrameLayout.LayoutParams(
+        dp(230),
+        dp(60),
+        Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+    ).apply {
+        bottomMargin = dp(20)
+    }
+
+    hudOverlay.addView(loadout, loadoutParams)
+
+    // RELOAD - KIRI ATAS
+    val reload = createHudButton(
+        "RELOAD",
+        Color.CYAN,
+        dp(90),
+        dp(50)
+    )
+
+    val reloadParams = FrameLayout.LayoutParams(
+        dp(90),
+        dp(50),
+        Gravity.TOP or Gravity.START
+    ).apply {
+        leftMargin = dp(15)
+        topMargin = dp(100)
+    }
+
+    hudOverlay.addView(reload, reloadParams)
+
+    switchWeapon.setOnClickListener {
+        statusText.text = "GANTI SENJATA"
+    }
+
+    grenade.setOnClickListener {
+        statusText.text = "GRANAT DIPILIH"
+    }
+
+    fire.setOnClickListener {
+        statusText.text = "TEMBAK!"
+    }
+
+    loadout.setOnClickListener {
+        statusText.text = "LOADOUT: SENJATA 1 / 2"
+    }
+
+    reload.setOnClickListener {
+        statusText.text = "RELOAD"
+    }
+}
 
     private fun startArCamera() {
 
@@ -172,11 +358,14 @@ renderer = CameraRenderer(
             arSession?.resume()
             sessionStarted = true
 
-            renderer.attachSession(arSession)
+renderer.attachSession(arSession)
 
-            statusText.text =
-                "AR CAMERA AKTIF\n\n" +
-                "KAMERA BELAKANG SIAP"
+setupHud()
+hudOverlay.visibility = View.VISIBLE
+
+statusText.text =
+    "AR CAMERA AKTIF\n\n" +
+    "KAMERA BELAKANG SIAP"
 
         } catch (e: Exception) {
             closeSession()
