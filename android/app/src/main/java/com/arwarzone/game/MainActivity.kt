@@ -131,7 +131,12 @@ addMenu(root, "03", "TRAINING", "Practice and improve your aim") {
             "Enter the battlefield alone",
             "SINGLE PLAYER"
         ) {
-            showMessage("Solo AR akan dikembangkan pada tahap gameplay.")
+            startActivity(
+                android.content.Intent(
+                    this,
+                    ArCoreCheckActivity::class.java
+                )
+            )
         }
 
         addMode(
