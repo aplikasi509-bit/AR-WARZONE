@@ -575,12 +575,21 @@ if (width > 0 && height > 0 &&
 
             val frame: Frame = currentSession.update()
 
-            frame.transformDisplayUvCoords(
-                originalUvs,
-                transformedUvs
-            )
+frame.transformDisplayUvCoords(
+    originalUvs,
+    transformedUvs
+)
 
-            drawCamera()
+// TEST: putar gambar kamera 180 derajat
+for (i in 0 until 4) {
+    val u = transformedUvs.get(i * 2)
+    val v = transformedUvs.get(i * 2 + 1)
+
+    transformedUvs.put(i * 2, 1f - u)
+    transformedUvs.put(i * 2 + 1, 1f - v)
+}
+
+drawCamera()
 
         } catch (e: Exception) {
             onError(
