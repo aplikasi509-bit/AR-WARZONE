@@ -59,117 +59,266 @@ private fun createRoot(): LinearLayout {
         setContentView(scroll)
     }
 
-    private fun showHome() {
-        currentScreen = "home"
 
-        val root = createRoot()
+private fun showHome() {
+    currentScreen = "home"
 
-        addText(root, "AR WARZONE     //     FIELD OPERATIONS", 10f, blue, true)
-        addSpace(root, 35)
+    val root = createRoot().apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(dp(24), dp(16), dp(24), dp(16))
+    }
 
-        addText(root, "AR\nWARZONE", 43f, white, true)
-        addText(root, "AUGMENTED REALITY TACTICAL SHOOTER", 10f, blue)
-        addSpace(root, 30)
+    // KOLOM KIRI: LOGO DAN STATUS
+    val left = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(dp(8), 0, dp(18), 0)
+    }
 
-        val status = createPanel()
-        status.addView(textView("●  SYSTEM INITIALIZED", 12f, blue, true))
-        status.addView(
-            textView(
-                "AR ENGINE: IN DEVELOPMENT\nBUILD VERSION: 01.00",
-                10f, muted
-            )
+    left.addView(textView(
+        "AR WARZONE",
+        12f,
+        blue,
+        true
+    ))
+
+    addSpace(left, 22)
+
+    left.addView(textView(
+        "AR\nWARZONE",
+        43f,
+        white,
+        true
+    ))
+
+    addSpace(left, 8)
+
+    left.addView(textView(
+        "AUGMENTED REALITY\nTACTICAL SHOOTER",
+        10f,
+        blue,
+        true
+    ))
+
+    addSpace(left, 25)
+
+    val status = createPanel()
+    status.addView(textView(
+        "● SYSTEM INITIALIZED",
+        11f,
+        blue,
+        true
+    ))
+    addSpace(status, 8)
+    status.addView(textView(
+        "AR ENGINE: IN DEVELOPMENT\nBUILD VERSION: 01.00",
+        10f,
+        muted
+    ))
+
+    left.addView(status)
+
+    left.addView(textView(
+        "DEVELOPMENT BUILD",
+        9f,
+        muted
+    ))
+
+    // KOLOM TENGAH: MENU UTAMA
+    val center = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(dp(12), 0, dp(12), 0)
+    }
+
+    center.addView(textView(
+        "MISSION CONTROL",
+        11f,
+        blue,
+        true
+    ))
+
+    addSpace(center, 18)
+
+    addMenu(center, "01", "PLAY", "Select your combat mission") {
+        showModes()
+    }
+
+    addMenu(center, "02", "MULTIPLAYER", "Online tactical battle") {
+        showMessage("Multiplayer akan dibuat pada tahap berikutnya.")
+    }
+
+    // KOLOM KANAN: FITUR LAIN
+    val right = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(dp(12), 0, dp(8), 0)
+    }
+
+    right.addView(textView(
+        "OPERATOR SYSTEM",
+        11f,
+        blue,
+        true
+    ))
+
+    addSpace(right, 18)
+
+    addMenu(right, "03", "TRAINING", "Practice and improve your aim") {
+        showTraining()
+    }
+
+    addMenu(right, "04", "SETTINGS", "Game and control configuration") {
+        showSettings()
+    }
+
+    // GABUNGKAN TIGA KOLOM
+    root.addView(
+        left,
+        LinearLayout.LayoutParams(
+            0,
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            1.1f
         )
-        root.addView(status)
+    )
 
-        addSpace(root, 28)
-        addSection(root, "MISSION CONTROL")
+    root.addView(
+        center,
+        LinearLayout.LayoutParams(
+            0,
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            1.3f
+        )
+    )
 
-        addMenu(root, "01", "PLAY", "Select your combat mission") {
-            showModes()
-        }
+    root.addView(
+        right,
+        LinearLayout.LayoutParams(
+            0,
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            1.3f
+        )
+    )
 
-        addMenu(root, "02", "MULTIPLAYER", "Online tactical battle") {
-            showMessage("Multiplayer akan dibuat pada tahap berikutnya.")
-        }
-
-addMenu(root, "03", "TRAINING", "Practice and improve your aim") {
-    showTraining()
+    setContentView(root)
 }
 
-        addMenu(root, "04", "SETTINGS", "Game and control configuration") {
-            showSettings()
-        }
 
-        addSpace(root, 25)
-        addText(
-            root,
-            "AR WARZONE  •  DEVELOPMENT BUILD\nLOCAL DEVELOPMENT PROJECT",
-            9f, muted
-        )
+private fun showModes() {
+    currentScreen = "modes"
 
-        createScroll(root)
+    val root = createRoot()
+
+    root.addView(
+        textView("AR WARZONE  //  MISSION SELECT", 10f, blue, true)
+    )
+
+    addSpace(root, 15)
+
+    root.addView(
+        textView("SELECT YOUR COMBAT MODE", 29f, white, true)
+    )
+
+    root.addView(
+        textView("CHOOSE YOUR COMBAT EXPERIENCE", 10f, blue)
+    )
+
+    addSpace(root, 22)
+
+    val cards = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
     }
 
-    private fun showModes() {
-        currentScreen = "modes"
-
-        val root = createRoot()
-
-        addText(root, "AR WARZONE  //  MISSION SELECT", 10f, blue, true)
-        addSpace(root, 35)
-
-        addText(root, "SELECT\nYOUR MODE", 35f, white, true)
-        addText(root, "CHOOSE YOUR COMBAT EXPERIENCE", 10f, blue)
-        addSpace(root, 28)
-
-        addSection(root, "AVAILABLE MISSIONS")
-
-        addMode(
-            root,
-            "01",
-            "SOLO AR",
-            "Enter the battlefield alone",
-            "SINGLE PLAYER"
-        ) {
-            startActivity(
-                android.content.Intent(
-                    this,
-                    ArCoreCheckActivity::class.java
-                )
+    addMode(
+        cards,
+        "01",
+        "SOLO AR",
+        "Enter the battlefield alone",
+        "SINGLE PLAYER"
+    ) {
+        startActivity(
+            android.content.Intent(
+                this,
+                ArCoreCheckActivity::class.java
             )
-        }
-
-        addMode(
-            root,
-            "02",
-            "RANKED 1v1",
-            "Challenge another player online",
-            "COMPETITIVE"
-        ) {
-            showMessage("Ranked 1v1 akan dikembangkan pada tahap multiplayer.")
-        }
-
-        addMode(
-            root,
-            "03",
-            "PRIVATE ROOM",
-            "Create a room and invite your friends",
-            "PLAY WITH FRIENDS"
-        ) {
-            showMessage("Private Room akan dikembangkan pada tahap multiplayer.")
-        }
-
-        addSpace(root, 25)
-
-        addBackButton(root) {
-            showHome()
-        }
-
-        addSpace(root, 20)
-        addText(root, "MISSION SYSTEM // COMING ONLINE", 9f, muted)
-
-        createScroll(root)
+        )
     }
+
+    addMode(
+        cards,
+        "02",
+        "RANKED 1v1",
+        "Challenge another player online",
+        "COMPETITIVE"
+    ) {
+        showMessage("Ranked 1v1 akan dikembangkan pada tahap multiplayer.")
+    }
+
+    addMode(
+        cards,
+        "03",
+        "PRIVATE ROOM",
+        "Create a room and invite your friends",
+        "PLAY WITH FRIENDS"
+    ) {
+        showMessage("Private Room akan dikembangkan pada tahap multiplayer.")
+    }
+
+    root.addView(
+        cards,
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            0,
+            1f
+        )
+    )
+
+    addSpace(root, 12)
+
+    val bottom = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+
+    val back = TextView(this).apply {
+        text = "‹  BACK TO MENU"
+        textSize = 12f
+        setTextColor(blue)
+        typeface = Typeface.DEFAULT_BOLD
+        gravity = Gravity.CENTER
+        setPadding(dp(18), dp(13), dp(18), dp(13))
+        background = rounded(panel, 12, blue)
+        isClickable = true
+        setOnClickListener { showHome() }
+    }
+
+    bottom.addView(
+        back,
+        LinearLayout.LayoutParams(
+            dp(190),
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+    )
+
+    bottom.addView(
+        textView(
+            "MISSION SYSTEM // COMING ONLINE",
+            9f,
+            muted
+        ),
+        LinearLayout.LayoutParams(
+            0,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            1f
+        )
+    )
+
+    root.addView(bottom)
+
+    setContentView(root)
+}
 
 
 private fun showTraining() {
@@ -177,21 +326,40 @@ private fun showTraining() {
 
     val root = createRoot()
 
-    addText(root, "AR WARZONE  //  TRAINING FACILITY", 10f, blue, true)
-    addSpace(root, 30)
+    root.addView(
+        textView("AR WARZONE  //  TRAINING FACILITY", 10f, blue, true)
+    )
 
-    addText(root, "TACTICAL\nTRAINING", 35f, white, true)
-    addText(root, "PREPARE FOR THE BATTLEFIELD", 10f, blue)
+    addSpace(root, 12)
 
-    addSpace(root, 25)
+    root.addView(
+        textView("TACTICAL TRAINING", 30f, white, true)
+    )
+
+    root.addView(
+        textView("PREPARE FOR THE BATTLEFIELD", 10f, blue)
+    )
+
+    addSpace(root, 20)
+
+    val content = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+
+    // KOLOM KIRI: BRIEFING
+    val left = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(0, 0, dp(12), 0)
+    }
 
     val briefing = createPanel()
 
     briefing.addView(
-        textView("●  TRAINING BRIEFING", 12f, blue, true)
+        textView("● TRAINING BRIEFING", 12f, blue, true)
     )
 
-    addSpace(briefing, 12)
+    addSpace(briefing, 15)
 
     briefing.addView(
         textView(
@@ -200,28 +368,42 @@ private fun showTraining() {
             "before entering the battlefield.\n\n" +
             "Training systems are currently " +
             "under development.",
-            12f, white
+            12f,
+            white
         )
     )
 
-    root.addView(briefing)
+    left.addView(
+        briefing,
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+    )
 
-    addSpace(root, 25)
-    addSection(root, "TRAINING MODULES")
+    // KOLOM KANAN: MODUL LATIHAN
+    val right = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(12), 0, 0, 0)
+    }
 
-    addInfo(root, "01  //  AIM TRAINING", "Improve your targeting accuracy")
-    addInfo(root, "02  //  TARGET PRACTICE", "Prepare for combat scenarios")
-    addInfo(root, "03  //  AR PREPARATION", "Prepare your camera environment")
+    right.addView(
+        textView("TRAINING MODULES", 11f, blue, true)
+    )
 
-    addSpace(root, 20)
+    addSpace(right, 12)
+
+    addInfo(right, "01 // AIM TRAINING", "Improve your targeting accuracy")
+    addInfo(right, "02 // TARGET PRACTICE", "Prepare for combat scenarios")
+    addInfo(right, "03 // AR PREPARATION", "Prepare your camera environment")
 
     val start = TextView(this).apply {
         text = "START TRAINING     ›"
-        textSize = 14f
+        textSize = 13f
         gravity = Gravity.CENTER
         setTextColor(white)
         typeface = Typeface.DEFAULT_BOLD
-        setPadding(dp(15), dp(19), dp(15), dp(19))
+        setPadding(dp(15), dp(16), dp(15), dp(16))
         background = rounded(
             Color.rgb(14, 48, 69),
             12,
@@ -234,26 +416,33 @@ private fun showTraining() {
         }
     }
 
-    root.addView(
-        start,
-        LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        )
+    right.addView(start)
+
+    content.addView(
+        left,
+        LinearLayout.LayoutParams(0, -2, 1f)
     )
 
-    addSpace(root, 15)
+    content.addView(
+        right,
+        LinearLayout.LayoutParams(0, -2, 1.2f)
+    )
+
+    root.addView(
+        content,
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            0,
+            1f
+        )
+    )
 
     addBackButton(root) {
         showHome()
     }
 
-    addSpace(root, 20)
-    addText(root, "TRAINING SYSTEM // DEVELOPMENT BUILD", 9f, muted)
-
-    createScroll(root)
+    setContentView(root)
 }
-
 
 
 private fun showSettings() {
@@ -261,75 +450,119 @@ private fun showSettings() {
 
     val root = createRoot()
 
-    addText(root, "AR WARZONE  //  SYSTEM CONFIGURATION", 10f, blue, true)
-    addSpace(root, 30)
+    root.addView(
+        textView("AR WARZONE  //  SYSTEM CONFIGURATION", 10f, blue, true)
+    )
 
-    addText(root, "GAME\nSETTINGS", 35f, white, true)
-    addText(root, "CONFIGURE YOUR COMBAT EXPERIENCE", 10f, blue)
+    addSpace(root, 10)
 
-    addSpace(root, 25)
-    addSection(root, "DISPLAY CONFIGURATION")
+    root.addView(
+        textView("GAME SETTINGS", 29f, white, true)
+    )
+
+    root.addView(
+        textView("CONFIGURE YOUR COMBAT EXPERIENCE", 10f, blue)
+    )
+
+    addSpace(root, 15)
+
+    val columns = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.TOP
+    }
+
+    // KOLOM KIRI: DISPLAY
+    val display = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(5), 0, dp(10), 0)
+    }
+
+    display.addView(
+        textView("DISPLAY CONFIGURATION", 11f, blue, true)
+    )
+
+    addSpace(display, 10)
 
     addSettingCard(
-        root,
-        "01  //  GRAPHICS QUALITY",
+        display,
+        "01 // GRAPHICS QUALITY",
         "Adjust visual quality",
         "MEDIUM"
     )
 
     addSettingCard(
-        root,
-        "02  //  SCREEN MODE",
+        display,
+        "02 // SCREEN MODE",
         "Display configuration",
-        "FULLSCREEN"
+        "LANDSCAPE"
     )
 
-    addSpace(root, 18)
-    addSection(root, "AUDIO CONFIGURATION")
+    // KOLOM TENGAH: AUDIO DAN CONTROL
+    val controls = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(10), 0, dp(10), 0)
+    }
+
+    controls.addView(
+        textView("AUDIO & CONTROLS", 11f, blue, true)
+    )
+
+    addSpace(controls, 10)
 
     addSettingCard(
-        root,
-        "03  //  SOUND EFFECTS",
+        controls,
+        "03 // SOUND EFFECTS",
         "Combat and environmental audio",
         "ON"
     )
 
     addSettingCard(
-        root,
-        "04  //  MUSIC",
+        controls,
+        "04 // MUSIC",
         "Background soundtrack",
         "ON"
     )
 
-    addSpace(root, 18)
-    addSection(root, "CONTROL CONFIGURATION")
-
     addSettingCard(
-        root,
-        "05  //  CONTROL LAYOUT",
+        controls,
+        "05 // CONTROL LAYOUT",
         "Customize your controls",
         "DEFAULT"
     )
 
     addSettingCard(
-        root,
-        "06  //  SENSITIVITY",
+        controls,
+        "06 // SENSITIVITY",
         "Camera and aiming sensitivity",
         "MEDIUM"
     )
 
-    addSpace(root, 18)
-    addSection(root, "AUGMENTED REALITY")
+    // KOLOM KANAN: AR DAN SYSTEM
+    val system = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(10), 0, dp(5), 0)
+    }
+
+    system.addView(
+        textView("AUGMENTED REALITY", 11f, blue, true)
+    )
+
+    addSpace(system, 10)
 
     addSettingCard(
-        root,
-        "07  //  AR CAMERA",
+        system,
+        "07 // AR CAMERA",
         "Camera environment configuration",
         "NOT CONFIGURED"
     )
 
-    addSpace(root, 18)
-    addSection(root, "SYSTEM")
+    addSpace(system, 12)
+
+    system.addView(
+        textView("SYSTEM", 11f, blue, true)
+    )
+
+    addSpace(system, 10)
 
     val reset = TextView(this).apply {
         text = "RESET ALL SETTINGS"
@@ -337,7 +570,7 @@ private fun showSettings() {
         gravity = Gravity.CENTER
         setTextColor(Color.rgb(255, 100, 100))
         typeface = Typeface.DEFAULT_BOLD
-        setPadding(dp(15), dp(17), dp(15), dp(17))
+        setPadding(dp(10), dp(17), dp(10), dp(17))
         background = rounded(
             Color.rgb(42, 20, 27),
             12,
@@ -351,7 +584,7 @@ private fun showSettings() {
         }
     }
 
-    root.addView(
+    system.addView(
         reset,
         LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
@@ -359,16 +592,35 @@ private fun showSettings() {
         )
     )
 
-    addSpace(root, 15)
+    columns.addView(
+        display,
+        LinearLayout.LayoutParams(0, -2, 1f)
+    )
+
+    columns.addView(
+        controls,
+        LinearLayout.LayoutParams(0, -2, 1.2f)
+    )
+
+    columns.addView(
+        system,
+        LinearLayout.LayoutParams(0, -2, 1f)
+    )
+
+    root.addView(
+        columns,
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            0,
+            1f
+        )
+    )
 
     addBackButton(root) {
         showHome()
     }
 
-    addSpace(root, 20)
-    addText(root, "SYSTEM CONFIGURATION // BUILD 01.00", 9f, muted)
-
-    createScroll(root)
+    setContentView(root)
 }
 
 
@@ -403,13 +655,15 @@ private fun showSettings() {
         card.isFocusable = true
         card.setOnClickListener { action() }
 
-        val params = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        )
-        params.bottomMargin = dp(13)
+val params = LinearLayout.LayoutParams(
+    0,
+    LinearLayout.LayoutParams.MATCH_PARENT,
+    1f
+)
 
-        root.addView(card, params)
+params.setMargins(dp(6), 0, dp(6), 0)
+
+root.addView(card, params)
     }
 
     private fun addMenu(
