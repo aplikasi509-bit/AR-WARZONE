@@ -181,121 +181,155 @@ private fun createHudButton(
 }
 
 private fun setupHud() {
-
     hudOverlay.removeAllViews()
 
-    // CROSSHAIR - TENGAH
-    val crosshair = TextView(this).apply {
-        text = "+"
-        textSize = 42f
-        setTextColor(Color.CYAN)
-        gravity = Gravity.CENTER
-        typeface = Typeface.DEFAULT_BOLD
-    }
+    val cyan = Color.rgb(0, 210, 255)
+    val dark = Color.argb(210, 5, 15, 25)
+    val white = Color.WHITE
 
-    hudOverlay.addView(
-        crosshair,
-        FrameLayout.LayoutParams(
-            dp(60),
-            dp(60),
-            Gravity.CENTER
+    fun panel(
+        text: String,
+        width: Int,
+        height: Int,
+        color: Int,
+        size: Float,
+        gravity: Int
+    ): TextView {
+        val view = TextView(this).apply {
+            this.text = text
+            textSize = size
+            setTextColor(color)
+            typeface = Typeface.DEFAULT_BOLD
+            this.gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                setColor(dark)
+                setStroke(dp(2), color)
+                cornerRadius = dp(10).toFloat()
+            }
+            setPadding(dp(8), dp(5), dp(8), dp(5))
+        }
+
+        hudOverlay.addView(
+            view,
+            FrameLayout.LayoutParams(
+                dp(width),
+                dp(height),
+                gravity
+            )
         )
-    )
-
-    // GANTI SENJATA - KIRI TENGAH
-    val switchWeapon = createHudButton(
-        "GANTI\nSENJATA",
-        Color.CYAN,
-        dp(95),
-        dp(65)
-    )
-
-    val switchParams = FrameLayout.LayoutParams(
-        dp(95),
-        dp(65),
-        Gravity.CENTER_VERTICAL or Gravity.START
-    ).apply {
-        leftMargin = dp(15)
+        return view
     }
 
-    hudOverlay.addView(switchWeapon, switchParams)
-
-    // GRANAT - KANAN TENGAH
-    val grenade = createHudButton(
-        "GRANAT",
-        Color.YELLOW,
-        dp(85),
-        dp(60)
-    )
-
-    val grenadeParams = FrameLayout.LayoutParams(
-        dp(85),
-        dp(60),
-        Gravity.CENTER_VERTICAL or Gravity.END
-    ).apply {
-        rightMargin = dp(15)
-    }
-
-    hudOverlay.addView(grenade, grenadeParams)
-
-    // TEMBAK - KANAN BAWAH
-    val fire = createHudButton(
-        "TEMBAK",
-        Color.RED,
-        dp(110),
-        dp(75)
-    )
-
-    val fireParams = FrameLayout.LayoutParams(
-        dp(110),
-        dp(75),
-        Gravity.BOTTOM or Gravity.END
-    ).apply {
-        rightMargin = dp(20)
-        bottomMargin = dp(110)
-    }
-
-    hudOverlay.addView(fire, fireParams)
-
-    // LOADOUT - BAWAH TENGAH
-    val loadout = createHudButton(
-        "LOADOUT\nSENJATA 1  |  SENJATA 2",
-        Color.GREEN,
-        dp(230),
-        dp(60)
-    )
-
-    val loadoutParams = FrameLayout.LayoutParams(
-        dp(230),
-        dp(60),
-        Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-    ).apply {
-        bottomMargin = dp(20)
-    }
-
-    hudOverlay.addView(loadout, loadoutParams)
-
-    // RELOAD - KIRI ATAS
-    val reload = createHudButton(
-        "RELOAD",
-        Color.CYAN,
-        dp(90),
-        dp(50)
-    )
-
-    val reloadParams = FrameLayout.LayoutParams(
-        dp(90),
-        dp(50),
+    // STATUS HP DAN ARMOR
+    panel(
+        "HP 100/100\nARMOR 100/100",
+        155, 65, Color.GREEN, 13f,
         Gravity.TOP or Gravity.START
     ).apply {
-        leftMargin = dp(15)
-        topMargin = dp(100)
+        val p = layoutParams as FrameLayout.LayoutParams
+        p.setMargins(dp(15), dp(15), 0, 0)
+        layoutParams = p
     }
 
-    hudOverlay.addView(reload, reloadParams)
+    // CROSSHAIR
+    panel(
+        "+",
+        55, 55, cyan, 38f,
+        Gravity.CENTER
+    )
 
-    switchWeapon.setOnClickListener {
-        statusText.text = "GANTI SENJATA"
+    // INFO SENJATA AKTIF
+    val weaponInfo = panel(
+        "M4A1  |  30/120",
+        190, 55, cyan, 17f,
+        Gravity.BOTTOM or Gravity.END
+    ).apply {
+        val p = layoutParams as FrameLayout.LayoutParams
+        p.setMargins(0, 0, dp(20), dp(20))
+        layoutParams = p
+    }
+
+    // PANEL SENJATA
+    val rifle = panel(
+        "M4A1\n30/120",
+        105, 58, cyan, 13f,
+        Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+    ).apply {
+        val p = layoutParams as FrameLayout.LayoutParams
+        p.setMargins(0, 0, dp(115), dp(20))
+        layoutParams = p
+    }
+
+    val pistol = panel(
+        "PISTOL\n15/45",
+        105, 58, white, 13f,
+        Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+    ).apply {
+        val p = layoutParams as FrameLayout.LayoutParams
+        p.setMargins(dp(115), 0, 0, dp(20))
+        layoutParams = p
+    }
+
+    // TOMBOL KONTROL
+    val reload = panel(
+        "RELOAD",
+        85, 48, cyan, 12f,
+        Gravity.TOP or Gravity.END
+    )
+
+    val switch = panel(
+        "GANTI\nSENJATA",
+        95, 58, cyan, 12f,
+        Gravity.CENTER_VERTICAL or Gravity.START
+    )
+
+    val grenade = panel(
+        "GRANAT",
+        85, 58, Color.YELLOW, 12f,
+        Gravity.CENTER_VERTICAL or Gravity.END
+    )
+
+    val fire = panel(
+        "TEMBAK",
+        110, 75, Color.RED, 17f,
+        Gravity.BOTTOM or Gravity.END
+    ).apply {
+        val p = layoutParams as FrameLayout.LayoutParams
+        p.setMargins(0, 0, dp(20), dp(110))
+        layoutParams = p
+    }
+
+    var selectedWeapon = 1
+
+    fun updateWeapon() {
+        if (selectedWeapon == 1) {
+            weaponInfo.text = "M4A1  |  30/120"
+            rifle.setTextColor(cyan)
+            pistol.setTextColor(white)
+        } else {
+            weaponInfo.text = "PISTOL  |  15/45"
+            rifle.setTextColor(white)
+            pistol.setTextColor(cyan)
+        }
+    }
+
+    switch.setOnClickListener {
+        selectedWeapon = if (selectedWeapon == 1) 2 else 1
+        updateWeapon()
+    }
+
+    rifle.setOnClickListener {
+        selectedWeapon = 1
+        updateWeapon()
+    }
+
+    pistol.setOnClickListener {
+        selectedWeapon = 2
+        updateWeapon()
+    }
+
+    reload.setOnClickListener {
+        statusText.text = "RELOAD ${if (selectedWeapon == 1) "M4A1" else "PISTOL"}"
     }
 
     grenade.setOnClickListener {
@@ -303,16 +337,10 @@ private fun setupHud() {
     }
 
     fire.setOnClickListener {
-        statusText.text = "TEMBAK!"
+        statusText.text = "TEMBAK ${if (selectedWeapon == 1) "M4A1" else "PISTOL"}"
     }
 
-    loadout.setOnClickListener {
-        statusText.text = "LOADOUT: SENJATA 1 / 2"
-    }
-
-    reload.setOnClickListener {
-        statusText.text = "RELOAD"
-    }
+    updateWeapon()
 }
 
     private fun startArCamera() {
