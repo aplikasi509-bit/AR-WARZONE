@@ -493,10 +493,10 @@ private var lastGeometrySession: Session? = null
 
     private val originalUvs = floatBuffer(
         floatArrayOf(
-            0f, 0f,
-            1f, 0f,
-            0f, 1f,
-            1f, 1f
+            -1f, -1f,
+             1f, -1f,
+            -1f,  1f,
+             1f,  1f
         )
     )
 
