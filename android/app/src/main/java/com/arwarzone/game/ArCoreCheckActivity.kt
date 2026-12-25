@@ -9,6 +9,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.opengl.GLES11Ext
 import android.opengl.GLES20
+import android.opengl.Matrix
 import android.opengl.GLSurfaceView
 import android.os.Bundle
 import android.view.Gravity
@@ -31,6 +32,8 @@ class ArCoreCheckActivity : Activity() {
     private lateinit var renderer: CameraRenderer
     private lateinit var statusText: TextView
     private lateinit var hudOverlay: FrameLayout
+    private lateinit var startButton: Button
+    private lateinit var backButton: Button
 
     private var arSession: Session? = null
     private var sessionStarted = false
@@ -61,6 +64,7 @@ renderer = CameraRenderer(
 
         glView = GLSurfaceView(this).apply {
             setEGLContextClientVersion(2)
+            setEGLConfigChooser(8, 8, 8, 8, 16, 0)
             setRenderer(renderer)
             renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
         }
@@ -94,7 +98,7 @@ renderer = CameraRenderer(
 
         root.addView(statusText, statusParams)
 
-        val startButton = Button(this).apply {
+        startButton = Button(this).apply {
             text = "START AR CAMERA"
             setOnClickListener {
                 startArCamera()
@@ -111,7 +115,7 @@ renderer = CameraRenderer(
 
         root.addView(startButton, startParams)
 
-        val backButton = Button(this).apply {
+        backButton = Button(this).apply {
             text = "BACK TO MENU"
             setOnClickListener {
                 closeSession()
@@ -395,6 +399,10 @@ statusText.text =
     "AR CAMERA AKTIF\n\n" +
     "KAMERA BELAKANG SIAP"
 
+startButton.visibility = View.GONE
+backButton.visibility = View.GONE
+statusText.visibility = View.GONE
+
         } catch (e: Exception) {
             closeSession()
 
@@ -479,6 +487,11 @@ statusText.text =
         super.onPause()
     }
 
+override fun onBackPressed() {
+    closeSession()
+    super.onBackPressed()
+}
+
     override fun onDestroy() {
         closeSession()
         super.onDestroy()
@@ -497,18 +510,60 @@ private class CameraRenderer(
     private var textureId = -1
     private var program = 0
 
-@Volatile
-private var surfaceWidth = 0
+    private var weaponProgram = 0
+    private var weaponPositionHandle = 0
+    private var weaponColorHandle = 0
+    private var weaponMatrixHandle = 0
 
-@Volatile
-private var surfaceHeight = 0
+private val weaponModelMatrix = FloatArray(16)
+private val weaponFinalMatrix = FloatArray(16)
+private val weaponProjectionMatrix = FloatArray(16)
+private val weaponViewMatrix = FloatArray(16)
+private val weaponMvpMatrix = FloatArray(16)
 
-private var lastDisplayRotation = -1
-private var lastGeometrySession: Session? = null
+    @Volatile
+    private var surfaceWidth = 0
+
+    @Volatile
+    private var surfaceHeight = 0
+
+    private var lastDisplayRotation = -1
+    private var lastGeometrySession: Session? = null
 
     private var positionHandle = 0
     private var textureHandle = 0
     private var samplerHandle = 0
+
+private val weaponCubeVertices = floatBuffer(
+    floatArrayOf(
+        -0.5f, -0.5f,  0.5f,
+         0.5f, -0.5f,  0.5f,
+         0.5f,  0.5f,  0.5f,
+        -0.5f,  0.5f,  0.5f,
+        -0.5f, -0.5f, -0.5f,
+         0.5f, -0.5f, -0.5f,
+         0.5f,  0.5f, -0.5f,
+        -0.5f,  0.5f, -0.5f
+    )
+)
+
+private val weaponCubeIndices = ByteBuffer
+    .allocateDirect(36 * 2)
+    .order(ByteOrder.nativeOrder())
+    .asShortBuffer()
+    .apply {
+        put(
+            shortArrayOf(
+                0,1,2, 0,2,3,
+                1,5,6, 1,6,2,
+                5,4,7, 5,7,6,
+                4,0,3, 4,3,7,
+                3,2,6, 3,6,7,
+                4,5,1, 4,1,0
+            )
+        )
+        position(0)
+    }
 
     private val vertices = floatBuffer(
         floatArrayOf(
@@ -544,6 +599,17 @@ private var lastGeometrySession: Session? = null
 
         textureId = createCameraTexture()
         program = createProgram()
+
+weaponProgram = createWeaponProgram()
+
+weaponPositionHandle =
+    GLES20.glGetAttribLocation(weaponProgram, "a_Position")
+
+weaponColorHandle =
+    GLES20.glGetUniformLocation(weaponProgram, "u_Color")
+
+weaponMatrixHandle =
+    GLES20.glGetUniformLocation(weaponProgram, "u_MVP")
 
         positionHandle =
             GLES20.glGetAttribLocation(program, "a_Position")
@@ -618,6 +684,13 @@ for (i in 0 until 4) {
 }
 
 drawCamera()
+
+GLES20.glClear(GLES20.GL_DEPTH_BUFFER_BIT)
+GLES20.glEnable(GLES20.GL_DEPTH_TEST)
+
+drawM4A1()
+
+GLES20.glDisable(GLES20.GL_DEPTH_TEST)
 
         } catch (e: Exception) {
             onError(
@@ -722,6 +795,199 @@ drawCamera()
 
         return textures[0]
     }
+
+private fun drawM4A1() {
+
+val projection = weaponProjectionMatrix
+val view = weaponViewMatrix
+val mvp = weaponMvpMatrix
+
+    val aspect = surfaceWidth.toFloat() /
+        surfaceHeight.coerceAtLeast(1).toFloat()
+
+    Matrix.perspectiveM(
+        projection, 0, 55f, aspect, 0.1f, 100f
+    )
+
+    Matrix.setIdentityM(view, 0)
+
+    Matrix.multiplyMM(mvp, 0, projection, 0, view, 0)
+
+    val black = floatArrayOf(0.10f, 0.12f, 0.14f, 1f)
+    val metal = floatArrayOf(0.25f, 0.27f, 0.29f, 1f)
+    val dark = floatArrayOf(0.045f, 0.05f, 0.06f, 1f)
+
+    // RECEIVER
+    drawWeaponBox(
+        0f, -0.42f, -2.4f,
+        0.75f, 0.20f, 0.20f,
+        black, mvp
+    )
+
+    // LARAS
+    drawWeaponBox(
+        0.62f, -0.37f, -2.4f,
+        0.85f, 0.075f, 0.075f,
+        metal, mvp
+    )
+
+    // MUZZLE
+    drawWeaponBox(
+        1.05f, -0.37f, -2.4f,
+        0.12f, 0.11f, 0.11f,
+        dark, mvp
+    )
+
+    // MAGAZINE
+    drawWeaponBox(
+        0.12f, -0.64f, -2.4f,
+        0.22f, 0.38f, 0.14f,
+        dark, mvp
+    )
+
+    // PISTOL GRIP
+    drawWeaponBox(
+        -0.12f, -0.65f, -2.4f,
+        0.16f, 0.30f, 0.16f,
+        black, mvp
+    )
+
+    // POPOR
+    drawWeaponBox(
+        -0.65f, -0.43f, -2.4f,
+        0.55f, 0.16f, 0.18f,
+        black, mvp
+    )
+
+    // RAIL ATAS
+    drawWeaponBox(
+        0.05f, -0.28f, -2.4f,
+        0.55f, 0.045f, 0.12f,
+        metal, mvp
+    )
+
+    // SIGHT
+    drawWeaponBox(
+        -0.05f, -0.21f, -2.4f,
+        0.12f, 0.10f, 0.10f,
+        dark, mvp
+    )
+}
+
+private fun drawWeaponBox(
+    x: Float,
+    y: Float,
+    z: Float,
+    width: Float,
+    height: Float,
+    depth: Float,
+    color: FloatArray,
+    mvp: FloatArray
+) {
+Matrix.setIdentityM(weaponModelMatrix, 0)
+Matrix.translateM(weaponModelMatrix, 0, x, y, z)
+Matrix.scaleM(
+    weaponModelMatrix, 0,
+    width, height, depth
+)
+
+Matrix.multiplyMM(
+    weaponFinalMatrix, 0,
+    mvp, 0,
+    weaponModelMatrix, 0
+)
+
+    GLES20.glUseProgram(weaponProgram)
+
+GLES20.glUniformMatrix4fv(
+    weaponMatrixHandle, 1, false, weaponFinalMatrix, 0
+)
+
+    GLES20.glUniform4f(
+        weaponColorHandle,
+        color[0], color[1], color[2], color[3]
+    )
+
+    weaponCubeVertices.position(0)
+    weaponCubeIndices.position(0)
+
+    GLES20.glEnableVertexAttribArray(weaponPositionHandle)
+
+    GLES20.glVertexAttribPointer(
+        weaponPositionHandle,
+        3,
+        GLES20.GL_FLOAT,
+        false,
+        0,
+        weaponCubeVertices
+    )
+
+    GLES20.glDrawElements(
+        GLES20.GL_TRIANGLES,
+        36,
+        GLES20.GL_UNSIGNED_SHORT,
+        weaponCubeIndices
+    )
+
+    GLES20.glDisableVertexAttribArray(weaponPositionHandle)
+}
+
+private fun createWeaponProgram(): Int {
+
+    val vertexShader = """
+        attribute vec4 a_Position;
+        uniform mat4 u_MVP;
+
+        void main() {
+            gl_Position = u_MVP * a_Position;
+        }
+    """.trimIndent()
+
+    val fragmentShader = """
+        precision mediump float;
+        uniform vec4 u_Color;
+
+        void main() {
+            gl_FragColor = u_Color;
+        }
+    """.trimIndent()
+
+    val vertex = compileShader(
+        GLES20.GL_VERTEX_SHADER,
+        vertexShader
+    )
+
+    val fragment = compileShader(
+        GLES20.GL_FRAGMENT_SHADER,
+        fragmentShader
+    )
+
+    val result = GLES20.glCreateProgram()
+
+    GLES20.glAttachShader(result, vertex)
+    GLES20.glAttachShader(result, fragment)
+    GLES20.glLinkProgram(result)
+
+    val status = IntArray(1)
+
+    GLES20.glGetProgramiv(
+        result,
+        GLES20.GL_LINK_STATUS,
+        status,
+        0
+    )
+
+    if (status[0] == 0) {
+        val error = GLES20.glGetProgramInfoLog(result)
+        GLES20.glDeleteProgram(result)
+        throw RuntimeException("Weapon shader gagal: $error")
+    }
+
+    GLES20.glDeleteShader(vertex)
+    GLES20.glDeleteShader(fragment)
+
+    return result
+}
 
     private fun createProgram(): Int {
 
